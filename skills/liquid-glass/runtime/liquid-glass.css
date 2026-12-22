@@ -1,0 +1,20 @@
+/* Until the GPU version starts, and wherever it cannot, panels are plain frosted CSS glass. */
+[data-liquid-stage] { position: relative; overflow: hidden; isolation: isolate; }
+[data-liquid-backdrop] { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.liquid-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; }
+[data-liquid] {
+  color: #fff;
+  background: rgb(20 22 28 / 0.52);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22), 0 10px 30px rgb(0 0 0 / 0.22);
+}
+[data-liquid-state="on"] [data-liquid] {
+  background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
+  transition: color 160ms ease;
+}
+[data-liquid-state="on"] [data-liquid-tone="dark"] { color: #0c0d10; }
+[data-liquid]:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  [data-liquid] { background: #16181d; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5); }
+}

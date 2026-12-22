@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Liquid glass demo</title>
+<link rel="stylesheet" href="../runtime/liquid-glass.css">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:-apple-system,"SF Pro Display","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+main{position:relative;height:100dvh;min-height:560px;overflow:hidden}
+canvas[data-liquid-backdrop]{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+h1{position:absolute;left:0;right:0;top:12vh;margin:0;text-align:center;font-size:clamp(52px,11vw,160px);font-weight:680;letter-spacing:-.05em;line-height:1;color:#fff}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.lens{position:absolute;left:0;top:0;width:210px;height:210px;border-radius:50%;cursor:grab;touch-action:none}.lens:active{cursor:grabbing}
+.keys{position:absolute;left:50%;translate:-50% 0;bottom:138px;display:flex;gap:12px}.keys button{height:64px;padding:0 28px;border-radius:32px;font-size:17px;font-weight:600}.keys [aria-pressed=true]{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.bar{position:absolute;left:50%;translate:-50% 0;bottom:28px;width:min(620px,calc(100vw - 32px));height:84px;border-radius:42px;padding:0 34px;display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;font-size:16px;font-weight:560}
+label{display:grid;gap:4px}input{width:100%;height:24px;margin:0;accent-color:currentColor;cursor:pointer}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+</style></head><body>
+<main data-liquid-stage>
+<canvas data-liquid-backdrop width="1920" height="1200"></canvas>
+<h1 data-liquid-under>Drag the lens</h1>
+<div class="lens" data-liquid="bead" data-liquid-press data-liquid-options='{"thickness":66,"gap":30,"equator":0.42}' tabindex="0" role="img" aria-label="Glass lens. Drag it, or use the arrow keys."></div>
+<div class="keys" role="group" aria-label="Backdrop"><button data-liquid="clear" data-liquid-group="k" data-liquid-fuse="30" data-liquid-options='{"contrast":4.5,"frost":3}' aria-pressed="true">Dusk</button><button data-liquid="clear" data-liquid-group="k" aria-pressed="false">Reef</button><button data-liquid="clear" data-liquid-group="k" aria-pressed="false">Ember</button></div>
+<div class="bar" data-liquid="regular"><label>Iridescence<input id="irid" type="range" min="0" max="100" value="36"></label><label>Light<input id="az" type="range" min="0" max="180" value="55"></label></div>
+</main>
+<script type="module">
+import {liquidGlass} from '../runtime/liquid-glass.js';
+const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),W=1920,H=1200;
+const sets={Dusk:['#1b1240','#4a1f6f','#9c2f78','#e0556a','#f98e5a','#ffc46b','#2a1a55'],Reef:['#03253f','#06506b','#0a8089','#28b39b','#8bdba4','#f4e8a0','#052f4d'],Ember:['#1a0b0e','#4b1218','#8f1d1f','#cf3b1f','#f0762a','#ffc067','#2b0d13']};
+function paint(name){const p=sets[name];g.fillStyle=p[0];g.fillRect(0,0,W,H);
+ // Stacked paper-cut hills: hard edges are what refraction shows up on.
+ for(let i=0;i<16;i++){const f=i/15,y=H*(.02+f*.95);g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=8)g.lineTo(x,y+Math.sin(x*.0031+i*1.7)*70*(1-f*.4)+Math.sin(x*.0083+i*2.9)*26);g.lineTo(W,H);g.closePath();
+  g.fillStyle=p[i%6];g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=36;g.shadowOffsetY=-6;g.fill()}
+ g.shadowBlur=0;g.shadowOffsetY=0}
+paint('Dusk');
+const stage=window.stage=liquidGlass($('main'),{light:{azimuth:125},forceFallback:location.search.includes('fallback')});
+const l=$('.lens');let x=innerWidth*.5-20,y=innerHeight*.12+20,grab=null;
+const put=(a,b)=>{x=Math.max(8,Math.min(innerWidth-218,a));y=Math.max(8,Math.min(innerHeight-218,b));l.style.transform=`translate(${x}px,${y}px)`};put(x,y);
+l.onpointerdown=e=>{if(grab)return;l.setPointerCapture(e.pointerId);grab=[e.clientX-x,e.clientY-y]};l.onpointermove=e=>grab&&put(e.clientX-grab[0],e.clientY-grab[1]);l.onpointerup=l.onpointercancel=()=>grab=null;
+l.onkeydown=e=>{const d={ArrowLeft:[-24,0],ArrowRight:[24,0],ArrowUp:[0,-24],ArrowDown:[0,24]}[e.key];if(d){e.preventDefault();put(x+d[0],y+d[1])}};
+document.querySelectorAll('.keys button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.keys button').forEach(o=>o.setAttribute('aria-pressed',o===b));paint(b.textContent);stage.invalidate(true)});
+$('#irid').oninput=e=>document.querySelectorAll('[data-liquid]').forEach(p=>stage.setMaterial(p,{iridescence:e.target.value/100}));
+$('#az').oninput=e=>stage.setLight({azimuth:180-e.target.value});onresize=()=>put(x,y);
+</script></body></html>
