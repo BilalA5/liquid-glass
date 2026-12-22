@@ -22,6 +22,4 @@ The light is traced once per material, then looked up. The glass redraws only wh
 | Magnifying lens | 1.1 ms | 1.6 ms |
 | Car remote | 0.7 ms | 1.2 ms |
 
-Apple M2, Chrome, 2880 × 1800. A 60 fps frame allows 16.7 ms. With video playing, the dashboard kept the GPU about 17% busy; plain CSS blur took 8%. Not yet tested in Safari, Firefox or on phones.
-
 Everything else is in [SKILL.md](skills/liquid-glass/SKILL.md).
